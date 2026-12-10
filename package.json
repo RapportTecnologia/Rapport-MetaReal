@@ -1,0 +1,20 @@
+{
+  "name": "rapport-metareal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "dev": "npm --prefix frontend run dev",
+    "dev:chain": "npm --prefix smartcontracts run node",
+    "compile:contracts": "npm --prefix smartcontracts run compile",
+    "deploy:local": "npm --prefix smartcontracts run deploy:local && npm --prefix smartcontracts run seed:local && npm run sync:contracts",
+    "deploy:sepolia": "npm --prefix smartcontracts run deploy:sepolia && npm run sync:contracts",
+    "seed:sepolia": "npm --prefix smartcontracts run seed:sepolia",
+    "sync:contracts": "node scripts/sync-contracts.mjs",
+    "lint": "npm --prefix frontend run lint",
+    "test": "npm --prefix smartcontracts test && npm --prefix frontend test",
+    "test:e2e": "npm --prefix frontend run test:e2e",
+    "build": "npm run sync:contracts && npm --prefix frontend run build",
+    "validate": "node scripts/validate.mjs"
+  }
+}

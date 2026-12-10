@@ -34,3 +34,17 @@ jobs:
           name: metareal-site
           path: frontend/dist
           retention-days: 3
+      - name: Validar compra e contratação em nó Hardhat descartável
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd smartcontracts && exec node node_modules/hardhat/internal/cli/cli.js node) > "$RUNNER_TEMP/metareal-hardhat.log" 2>&1 &
+          chain_pid=$!
+          trap 'kill "$chain_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' http://127.0.0.1:8545 | grep -q '0x7a69'; then break; fi
+            sleep 1
+          done
+          npm run deploy:local
+          npm run build
+          npm --prefix frontend run test:local

@@ -1,0 +1,82 @@
+name: Publicar o site do projeto
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: metareal-pages
+  cancel-in-progress: false
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+  branch:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: metareal-site
+          path: build
+      - name: Versionar o build na raiz de gh-pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mv build "$RUNNER_TEMP/metareal-site"
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git worktree add -b gh-pages "$RUNNER_TEMP/pages" origin/gh-pages
+          else
+            git worktree add --detach "$RUNNER_TEMP/pages" HEAD
+            git -C "$RUNNER_TEMP/pages" switch --orphan gh-pages
+          fi
+          rsync -a --delete --exclude=.git "$RUNNER_TEMP/metareal-site/" "$RUNNER_TEMP/pages/"
+          cd "$RUNNER_TEMP/pages"
+          touch .nojekyll
+          test -s index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then git commit -m "build(pages): publish ${GITHUB_SHA}"; fi
+          git push origin HEAD:refs/heads/gh-pages
+          git archive --format=tar HEAD | (mkdir "$RUNNER_TEMP/pages-export" && cd "$RUNNER_TEMP/pages-export" && tar -xf -)
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-export
+          include-hidden-files: true
+  deploy:
+    needs: branch
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Publicar os arquivos gravados em gh-pages
+        id: publish
+        uses: actions/deploy-pages@v4
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Marcar a primeira publicação de cada versão
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          fi

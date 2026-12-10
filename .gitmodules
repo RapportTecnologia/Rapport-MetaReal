@@ -1,0 +1,6 @@
+[submodule "frontend"]
+	path = frontend
+	url = https://github.com/RapportTecnologia/Rapport-MetaReal-Frontend.git
+[submodule "smartcontracts"]
+	path = smartcontracts
+	url = https://github.com/RapportTecnologia/Rapport-MetaReal-SmartContracts.git
