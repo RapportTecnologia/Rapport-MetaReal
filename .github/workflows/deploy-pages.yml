@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pages: read
+    outputs:
+      mode: ${{ steps.source.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +42,7 @@ jobs:
           rsync -a --delete --exclude=.git "$RUNNER_TEMP/metareal-site/" "$RUNNER_TEMP/pages/"
           cd "$RUNNER_TEMP/pages"
           touch .nojekyll
+          printf '{"revision":"%s"}\n' "$GITHUB_SHA" > version.json
           test -s index.html
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -46,11 +50,51 @@ jobs:
           if ! git diff --cached --quiet; then git commit -m "build(pages): publish ${GITHUB_SHA}"; fi
           git push origin HEAD:refs/heads/gh-pages
           git archive --format=tar HEAD | (mkdir "$RUNNER_TEMP/pages-export" && cd "$RUNNER_TEMP/pages-export" && tar -xf -)
+      - name: Conferir a origem configurada no Pages
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages")
+          mode=$(jq -r '.build_type' <<< "$site")
+          case "$mode" in
+            legacy) jq -e '.source.branch == "gh-pages" and .source.path == "/"' <<< "$site" > /dev/null ;;
+            workflow) ;;
+            *) exit 1 ;;
+          esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.mode == 'workflow'
         with:
           path: ${{ runner.temp }}/pages-export
           include-hidden-files: true
+  publish_branch:
+    if: needs.branch.outputs.mode == 'legacy'
+    needs: branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+    steps:
+      - name: Solicitar o build nativo da branch gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+      - name: Confirmar a revisão servida no endereço público
+        env:
+          SITE: https://rapport.tec.br/Rapport-MetaReal/
+        run: |
+          for attempt in {1..60}; do
+            if curl -fsS --max-time 10 "${SITE}version.json?revision=$GITHUB_SHA" | jq -e --arg sha "$GITHUB_SHA" '.revision == $sha' > /dev/null; then
+              echo "Publicação confirmada em $SITE"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "A revisão esperada ainda não está disponível."
+          exit 1
   deploy:
+    if: needs.branch.outputs.mode == 'workflow'
     needs: branch
     runs-on: ubuntu-latest
     permissions:
@@ -65,7 +109,8 @@ jobs:
         id: publish
         uses: actions/deploy-pages@v4
   release:
-    needs: deploy
+    needs: [branch, publish_branch, deploy]
+    if: always() && !cancelled() && needs.branch.result == 'success' && (needs.publish_branch.result == 'success' || needs.deploy.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write

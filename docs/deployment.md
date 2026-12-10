@@ -6,10 +6,10 @@ A aplicação pública pertence a RapportTecnologia/Rapport-MetaReal. A branch m
 
 1. Integre e publique as mudanças em cada submódulo. Atualize os dois gitlinks no projeto raiz e abra o PR para main.
 2. O CI inicializa os submódulos, instala os locks com npm ci, compila Solidity, exporta as ABIs e compara os arquivos de integração versionados. Executa lint, typecheck, testes e o build de produção. O Playwright serve a pasta dist no subcaminho real.
-3. Ao integrar em main, o workflow de publicação transfere o artefato validado para uma árvore de trabalho em gh-pages, removendo da árvore de publicação os ativos obsoletos. O push é feito por avanço normal. A etapa oficial de Pages recebe exatamente a árvore desse commit.
-4. No repositório raiz, Settings → Pages controla o serviço. O workflow aceita a publicação por GitHub Actions. Um primeiro push de gh-pages também permite à organização usar a origem gh-pages, pasta / (root). O workflow executa o deploy oficial explicitamente, pois um push com GITHUB_TOKEN por si só não inicia um novo build por branch.
+3. Ao integrar em main, o workflow de publicação transfere o artefato validado para uma árvore de trabalho em gh-pages, removendo da árvore de publicação os ativos obsoletos. O push é feito por avanço normal. O arquivo version.json registra o SHA do main correspondente.
+4. No repositório raiz, Settings → Pages controla o serviço. Neste projeto a origem configurada é gh-pages, pasta / (root). O workflow solicita o build oficial dessa branch pela API de Pages e só confirma o resultado após ler o SHA no version.json público. O ambiente protegido recebe o deploy nativo da própria branch. Caso a organização selecione a origem GitHub Actions no futuro, o workflow exporta a árvore de gh-pages e usa as ações oficiais de artefato e deploy.
 
-O caminho do Vite é /Rapport-MetaReal/. Rotas internas são identificadas pelo hash e os assets próprios usam BASE_URL. A publicação do frontend funciona com o manifesto Sepolia vazio.
+O domínio HTTPS herdado da organização é https://rapport.tec.br/Rapport-MetaReal/. O caminho do Vite é /Rapport-MetaReal/. Rotas internas são identificadas pelo hash e os assets próprios usam BASE_URL. A publicação do frontend funciona com o manifesto Sepolia vazio.
 
 ```mermaid
 flowchart TD
