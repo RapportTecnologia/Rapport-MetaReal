@@ -41,6 +41,10 @@ Abra o endereço local indicado pelo Vite, no caminho `/Rapport-MetaReal/`. Use 
  
 Para o Playwright local, execute `cd frontend && npx playwright install chromium` uma vez. Consulte a validação adicional da carteira injetada no [guia de implantação](docs/deployment.md).
 
+## Analytics
+
+O frontend reutiliza a Google tag `G-MRDTQXT5RY` do site institucional para medição de acesso. O carregamento é assíncrono e não adiciona eventos personalizados de carteira, patrimônio ou projetos. A configuração padrão pode usar cookies conforme as configurações da propriedade Google Analytics. Consulte também o modelo de segurança.
+
 ## Guias
 
 [Arquitetura e CI](docs/architecture.md) · [Jornada comercial](docs/business-model.md) · [Modelo de domínio](docs/domain-model.md) · [Ethereum](docs/blockchain.md) · [Metadados](docs/nft-metadata.md) · [Segurança](docs/security.md) · [Decisões](docs/adr/0001-static-first.md) · [Evoluções previstas](ROADMAP.md)
