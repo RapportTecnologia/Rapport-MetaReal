@@ -4,7 +4,7 @@
 
 O Rapport MetaReal permite visitar dois loteamentos fictícios, selecionar entre 40 terrenos iniciais, adquirir um lote, personalizar um dos cinco modelos de casa e comparar propostas de três construtoras. O patrimônio reúne certificados, rascunhos, orçamento e histórico. A simulação funciona sem conta externa. O fluxo 2D atende ao mesmo processo comercial da maquete 3D.
 
-O projeto está dividido em [raiz](https://github.com/RapportTecnologia/Rapport-MetaReal), [frontend](https://github.com/RapportTecnologia/Rapport-MetaReal-Frontend) e [smart contracts](https://github.com/RapportTecnologia/Rapport-MetaReal-SmartContracts). Cada repositório possui main, história e documentação próprias. As branches iniciais de implementação são feature/mvp, feature/virtual-catalog e feature/marketplace. A raiz registra os commits integrados como gitlinks. A URL de projeto configurada é https://rapporttecnologia.github.io/Rapport-MetaReal/. A revisão publicada pode ser conferida em gh-pages e no histórico de Actions.
+O projeto está dividido em [raiz](https://github.com/RapportTecnologia/Rapport-MetaReal), [frontend](https://github.com/RapportTecnologia/Rapport-MetaReal-Frontend) e [smart contracts](https://github.com/RapportTecnologia/Rapport-MetaReal-SmartContracts). Cada repositório possui main, história e documentação próprias. As branches iniciais de implementação são feature/mvp, feature/virtual-catalog e feature/marketplace. A raiz registra os commits integrados como gitlinks. A URL de projeto configurada é https://rapport.tec.br/Rapport-MetaReal/. A revisão publicada pode ser conferida em gh-pages e no histórico de Actions.
 
 ## Validação
 
@@ -29,7 +29,7 @@ A carteira usada no teste de integração é um provedor EIP-1193 de teste ligad
 | Contratos | Solidity 0.8.28, Hardhat 2.28.0, OpenZeppelin Contracts 5.4.0, Ethers 6.15.0 |
 | Testes | Vitest 3.2.4, React Testing Library 16.3.0, Playwright 1.56.1 |
 
-O frontend foi integrado em [a2cb600](https://github.com/RapportTecnologia/Rapport-MetaReal-Frontend/commit/a2cb6007dc09a65678bd13cb952699d6137d160e) e os contratos em [25c4f0b](https://github.com/RapportTecnologia/Rapport-MetaReal-SmartContracts/commit/25c4f0b0c351c8b93c2612f47745deaa84641698). Ambos os repositórios têm o PR inicial número 2. A verificação npm audit --omit=dev retornou zero alertas conhecidos nas dependências de produção dos dois submódulos na validação de entrega.
+O frontend teve a primeira integração em [a2cb600](https://github.com/RapportTecnologia/Rapport-MetaReal-Frontend/commit/a2cb6007dc09a65678bd13cb952699d6137d160e) e os contratos em [25c4f0b](https://github.com/RapportTecnologia/Rapport-MetaReal-SmartContracts/commit/25c4f0b0c351c8b93c2612f47745deaa84641698). A atualização de domínio em [b56e21f](https://github.com/RapportTecnologia/Rapport-MetaReal-Frontend/commit/b56e21ff6ff7726386f58a7226c3b436b1ccf3fa) fixa o endereço HTTPS final. O histórico da raiz inclui o [PR inicial](https://github.com/RapportTecnologia/Rapport-MetaReal/pull/2) e a publicação nativa a partir da branch gh-pages. A verificação npm audit --omit=dev retornou zero alertas conhecidos nas dependências de produção dos dois submódulos na validação de entrega.
 
 ## Web3 e operação
 

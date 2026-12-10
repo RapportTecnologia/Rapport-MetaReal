@@ -48,4 +48,4 @@ flowchart TD
   H --> S[GitHub Pages]
 ```
 
-O workflow de publicação recebe o artefato produzido pela validação, grava os arquivos em gh-pages por avanço normal e exporta aquela árvore Git para a ação oficial de publicação. Submódulos e workflows permanecem na árvore de código-fonte.
+O workflow de publicação recebe o artefato produzido pela validação, grava os arquivos em gh-pages por avanço normal e aciona o serviço oficial de Pages para essa origem. Uma leitura de version.json confere o SHA na página pública. Submódulos e workflows permanecem na árvore de código-fonte.

@@ -2,7 +2,7 @@
 
 **Do virtual ao real.** Uma demonstração imobiliária da Rapport Tecnologia e Inovação, idealizada por Carlos Delfino Carvalho Pinheiro. O visitante percorre um loteamento fictício no Ceará, monta uma casa e acompanha a contratação simulada da obra. O modo inicial funciona em uma página estática, inclusive em 2D e sem carteira Ethereum.
 
-[Abrir o site do projeto](https://rapporttecnologia.github.io/Rapport-MetaReal/) · [Guia de uso](docs/user-guide.md) · [Implantação](docs/deployment.md) · [Relatório de entrega](docs/entrega.md)
+[Abrir o site do projeto](https://rapport.tec.br/Rapport-MetaReal/) · [Guia de uso](docs/user-guide.md) · [Implantação](docs/deployment.md) · [Relatório de entrega](docs/entrega.md)
 
 ## Repositórios da organização RapportTecnologia
 
