@@ -1,0 +1,36 @@
+name: Verificações
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            smartcontracts/package-lock.json
+      - run: npm run bootstrap
+      - working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - run: npm run validate
+      - name: Conferir sincronização de ABI e manifestos
+        run: |
+          git -C smartcontracts diff --exit-code -- abi deployments
+          git -C frontend diff --exit-code -- src/blockchain/abi src/blockchain/deployments
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metareal-site
+          path: frontend/dist
+          retention-days: 3
